@@ -1,0 +1,9 @@
+Source: Deng, Bie, and Ponomareva (2026), SimHack, arXiv:2610.28707v1.
+Figure 2: "Higher initial hacking rate (right) does not necessarily imply an earlier hacking onset."
+Original SVG: https://arxiv.org/html/2610.28707v1/hacking_traj.svg
+Figure 3: "The same initial policy can exhibit substantially different hacking onset times under different training recipes."
+Original SVG: https://arxiv.org/html/2610.28707v1/trajectory_comparisons_1x3_clean_median.svg
+Paper: https://arxiv.org/html/2610.28707v1#S2
+License: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+
+figure2-initial-rate.svg and figure3-recipes.svg are the unmodified originals.

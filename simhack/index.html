@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fcfcfa">
   <meta name="description" content="An accessible guide to SimHack: predicting when detectable reward hacking becomes dominant, before reinforcement learning begins.">
-  <meta property="og:title" content="SimHack — Predict reward hacking before training">
+  <meta property="og:title" content="SimHack: Predicting the Onset of Detectable Reward Hacking Before RL Training">
   <meta property="og:description" content="A research note on behavioral simulation, training dynamics, and better decisions before an expensive RL run.">
   <meta property="og:type" content="article">
-  <title>SimHack — Predict reward hacking before training</title>
+  <title>SimHack: Predicting the Onset of Detectable Reward Hacking Before RL Training</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css">
   <script src="./script.js" defer></script>
@@ -22,18 +22,24 @@
     </header>
 
     <section class="hero" aria-labelledby="hero-title">
-      <h1 id="hero-title">Predicting <span class="accent">reward hacking</span> <span class="title-ending">before training</span></h1>
+      <h1 id="hero-title">Predicting the Onset of Detectable Reward Hacking Before RL Training</h1>
       <p class="hero-deck">SimHack predicts when detectable reward hacking will become dominant during reinforcement learning, which can guide recipe selection.</p>
-      <p class="paper-byline"><span class="byline-label">Paper by</span> Junwei Deng<span class="faint">,</span> Alex Bie<span class="faint">,</span> Natalia Ponomareva <span class="faint">·</span> <span class="affiliations">UIUC &amp; Google Research</span></p>
+      <p class="paper-byline"><span class="byline-label">Paper by</span> Junwei Deng<span class="faint">,</span> Alex Bie<span class="faint">,</span> Natalia Ponomareva</p>
       <nav class="contents" aria-label="Article contents" id="table-of-contents">
         <span class="contents-label">Contents</span>
         <a href="#question">Problem</a>
+        <a href="#motivation">Motivation</a>
         <a href="#method">Method</a>
         <a href="#results">Results</a>
         <a href="#takeaways">Findings and limitations</a>
       </nav>
 
-      <figure class="hero-figure wide" aria-labelledby="figure-heading">
+      <div class="tldr">
+        <p><strong>TL;DR:</strong> Reward hacking can emerge during RL training even after our best efforts to fix loopholes in the environment. Once hacking shows up in most rollouts, training reaches an unrecoverable state and has to be stopped. We build SimHack, a lightweight reward hacking simulator that learns from initial-policy rollouts and a few small-scale RL runs, and uses them to simulate larger-scale RL recipes before they are run.</p>
+        <p>On a coding task with an exploitable loophole, SimHack learns from 10 Qwen3-0.6B runs and predicts 8 unseen Qwen3-4B recipes. Its predicted median hack onset steps reach a Spearman's rank correlation of 0.852 with the observed ones. We use the simulator to check how hack-prone a curriculum is before training, and find curricula that delay hack onset by 96.6% on average and improve clean accuracy before onset by 4.7%.</p>
+      </div>
+
+      <figure class="hero-figure" aria-labelledby="figure-heading">
         <div class="figure-top"><span id="figure-heading">Prediction vs. real training</span><span class="chart-legend"><span><i class="line-key real"></i>Real RL</span><span><i class="line-key simulated"></i>SimHack prediction</span></span></div>
         <div class="hero-plots">
           <div class="hero-plot-col">
@@ -46,21 +52,9 @@
               </div>
             </div>
             <div class="chart-axis-footer">Training step</div>
-            <p class="plot-explainer">Thick lines: medians. Shading: 25th–75th percentiles. Thin blue lines: individual real runs.</p>
-          </div>
-          <div class="hero-plot-col">
-            <div class="chart-axis-title onset-heading">Onset across runs</div>
-            <div class="data-plot onset-plot">
-              <div class="plot-y-axis" aria-hidden="true"><span style="top:26.1905%">Real</span><span style="top:73.8095%">Sim</span></div>
-              <div class="plot-area">
-                <img src="./assets/figure4-onset.svg" width="550" height="129" alt="Original t50 boxplots and individual-run points. Real and simulated onset distributions overlap, with greater variability in the real runs." class="data-plot-image">
-                <div class="plot-x-axis" aria-hidden="true"><span style="left:2.2222%">0</span><span style="left:24.4444%">50</span><span style="left:46.6667%">100</span><span style="left:68.8889%">150</span><span style="left:91.1111%">200</span></div>
-              </div>
-            </div>
-            <div class="chart-axis-footer">t<sub>50</sub> (training step)</div>
-            <p class="threshold-explainer"><strong>t<sub>50</sub></strong> is the first step when at least 50% of outputs exhibit hacking—the dotted 50% line in the hacking-rate plot.</p>
           </div>
         </div>
+        <figcaption class="hero-caption">Thick lines: medians. Shading: 25th–75th percentiles. Thin blue lines: individual real runs. <strong>t<sub>50</sub></strong> is the first step when at least 50% of outputs exhibit hacking—the dotted 50% line in the hacking-rate plot.</figcaption>
       </figure>
     </section>
 
@@ -68,7 +62,8 @@
       <section class="article-section" id="question">
         <h2>The problem: reward hacking</h2>
         <p>Reinforcement learning uses rewards to tell a model what a good answer looks like. When the scoring system has loopholes, a model can earn those rewards without completing the intended task. This is <strong>reward hacking</strong>.</p>
-        <p>For example, a coding model might rewrite the test function so that a wrong solution passes. Or it might hard-code answers to the examples in a prompt without learning a general solution. These correspond to the paper’s <em>Overwrite</em> and <em>Lazy</em> environments. <a class="source-ref" href="https://arxiv.org/html/2610.28707v1#A2.SS2" target="_blank" rel="noopener noreferrer">[Appendix B]</a></p>
+        <p>For example, a coding model might rewrite the test function so that a wrong solution passes. Or it might hard-code answers to the examples in a prompt without learning a general solution. These correspond to the paper’s <em>Overwrite</em> and <em>Lazy</em> environments. <span class="source-ref">[Appendix B]</span></p>
+        <p>The usual response is to detect hacks and then prevent them. But in complex environments, not every loophole can be fixed in advance, and penalizing detected hacks may teach models to hide them. We may need to admit that some loopholes will remain, and RL can amplify a rare hack quickly, at a pace that depends on the training recipe. So we ask a different question: <em>when</em> will hacking become dominant under a given recipe, and can we predict it before the run? If we can do it, we may select lower-risk recipes before committing to expensive training runs.</p>
         <div class="approach-comparison" role="group" aria-label="Traditional detection and prevention compared with prediction before training">
           <section class="approach-card" aria-labelledby="traditional-heading">
             <h3 id="traditional-heading">Traditional: detect and prevent</h3>
@@ -94,6 +89,25 @@
             <p class="approach-note">Prediction complements monitoring and environment hardening.</p>
           </section>
         </div>
+      </section>
+
+      <section class="article-section" id="motivation">
+        <h2>Why the initial policy is not enough</h2>
+        <p>A natural first guess is that a model that hacks more often before RL will reach a hacking-dominated regime sooner. In our coding RL runs, this intuition does not hold.</p>
+        <ul class="takeaway-list">
+          <li><strong>Initial hacking rate does not determine onset.</strong> A policy with a higher hacking rate before RL can take substantially longer for hacking to become dominant. Conversely, a policy that rarely hacks at first can discover the exploit and amplify it quickly.</li>
+          <li><strong>The recipe changes the trajectory.</strong> Starting from the same initial policy, changing the curriculum, the number of rollouts per prompt, or the learning rate leads to markedly different onset times.</li>
+          <li><strong>Repeated runs differ.</strong> Even under the same recipe, independently seeded runs reach onset at different steps, because rollout sampling and RL updates are stochastic.</li>
+        </ul>
+        <figure class="paper-figure">
+          <img src="./assets/figure2-initial-rate.svg" width="762" height="316" alt="Original Figure 2: Lazy loophole runs. Qwen3-0.6B starts at a 1.68% hacking rate and reaches onset at about step 73; Qwen3-4B starts higher, at 4.88%, but reaches onset much later, at about step 293.">
+          <figcaption>Higher initial hacking rate (right) does not necessarily imply an earlier hacking onset.</figcaption>
+        </figure>
+        <figure class="paper-figure">
+          <img src="./assets/figure3-recipes.svg" width="810" height="230" alt="Original Figure 3: from the same initial policy, an easy-first prompt order and 64 rollouts per prompt both reach onset earlier than the default, while a learning rate of 3e-5 shows no hacking within 200 steps.">
+          <figcaption>The same initial policy can exhibit substantially different hacking onset times under different training recipes.</figcaption>
+        </figure>
+        <p>So we treat onset as a property of the whole training run, not of the starting model. The prediction target is the <em>distribution</em> of t<sub>50</sub>, the first step at which at least half of the sampled rollouts are hacks, given an initial policy and a full training recipe (curriculum, number of rollouts, learning rate). The prediction has to be made before the target run is executed.</p>
       </section>
 
       <section class="article-section" id="method">
@@ -144,10 +158,24 @@
             </figure>
           </div>
         </div>
-        <p>The key is <strong>propagation between prompts</strong>. A rewarded shortcut on one problem can change behavior on other problems. SimHack models these interactions with a low-rank structure, while accounting for the learning rate and momentum. <a class="source-ref" href="https://arxiv.org/html/2610.28707v1#S3" target="_blank" rel="noopener noreferrer">[§3]</a></p>
+        <p>The key is <strong>propagation between prompts</strong>. A rewarded shortcut on one problem can change behavior on other problems. SimHack models these interactions with a low-rank structure, while accounting for the learning rate and momentum.</p>
+        <h3 class="subhead">Procedures of SimHack</h3>
+        <ul class="takeaway-list">
+          <li><strong>Starting state.</strong> For each training prompt, we sample rollouts from the target recipe’s initial policy and label each one as correct, hacking, or other. The label frequencies give that prompt’s starting probabilities.</li>
+          <li><strong>Reference runs.</strong> A few real RL runs on the same prompt pool, logged step by step: which prompts were sampled at each step, and how many of their rollouts fell into each category.</li>
+          <li><strong>Fitting.</strong> We replay each reference run through the simulator, feeding in the observed rollout batches, and fit the update rule to maximize the likelihood of the behavior counts observed at the next step. The parameters are fit jointly across all reference runs and then frozen.</li>
+          <li><strong>Simulation.</strong> For a target recipe, SimHack starts from its initial state and follows its curriculum, number of rollouts, and learning-rate schedule: sample rollouts, update the probabilities, repeat. Running this 100 times gives a distribution of hacking trajectories and onset steps, all on CPU.</li>
+        </ul>
         <details class="technical-details">
           <summary>Implementation details</summary>
-          <div><p>SimHack learns an update rule with two parts: one <strong>amplifies or suppresses existing behavior</strong>; the other <strong>adds changes that can spread across prompts</strong>. The sampled outputs determine both effects at each simulated step.</p><p>See <a class="source-ref" href="https://arxiv.org/html/2610.28707v1#S3.SS2" target="_blank" rel="noopener noreferrer">Section 3.2 of the paper</a> for the model and <a class="source-ref" href="https://arxiv.org/html/2610.28707v1#A1" target="_blank" rel="noopener noreferrer">Appendix A</a> for implementation details.</p></div>
+          <div>
+            <p>The simulator works in logit space. Each prompt keeps the log-odds of correct and hacking relative to other, initialized from the initial-policy rollouts. During simulation we only track an offset from these initial logits, and recover the behavior probabilities with a softmax.</p>
+            <p>The update is driven by the sampled rollouts, in a way that mirrors GRPO. Each rollout is weighted by its reward normalized against the other rollouts of the same prompt, which approximates GRPO’s group-relative advantage. Only correct and hacking rollouts contribute to the update.</p>
+            <p>The logit offsets are updated with a momentum (first-moment) term, and the step size follows the target recipe’s learning-rate schedule, which is how a target with a different learning rate is simulated. Without momentum, the update reduces to a linear Markov transition, Δ<sub>t+1</sub> = (1 + η<sub>t</sub>A<sub>t</sub>) ⊙ Δ<sub>t</sub> + η<sub>t</sub>b<sub>t</sub>.</p>
+            <p>To let behavior spread between prompts without learning a full prompt-by-prompt interaction matrix, every prompt–behavior pair has small “sender” and “receiver” embeddings. The rollouts in a batch are aggregated into a batch-level signal through their sender embeddings, and every prompt in the pool reads that signal through its receiver embeddings. This gives each prompt a multiplicative term, which amplifies or suppresses its current behavior, and an additive term, which can shift behavior even on prompts that were not in the batch.</p>
+            <p>The design follows simulator-based methods from training data attribution such as <a href="https://arxiv.org/abs/2303.08114" target="_blank" rel="noopener noreferrer">Simfluence</a> (Guu et al., 2023), which model how training examples influence each other with a lightweight Markov process. SimHack applies this idea to prompt-level behavior under stochastic RL updates, and predicts a distribution of hacking trajectories rather than a loss curve.</p>
+            <p>See Section 3.2 of the paper for the model and Appendix A for implementation details.</p>
+          </div>
         </details>
       </section>
 
@@ -160,13 +188,33 @@
         </aside>
         <p>In the main evaluation, SimHack learns from 10 reference runs of the 0.6B model and predicts 8 unseen recipes for the 4B model, generating 100 simulated trajectories per recipe.</p>
         <div class="results-table-wrap">
-          <table><caption>Onset prediction performance <span>Paper · Table 1</span></caption><thead><tr><th scope="col">Metric</th><th scope="col">5 target RL runs</th><th scope="col">SimHack</th></tr></thead><tbody><tr><th scope="row">Median onset relative error <span>↓</span></th><td>23.51%</td><td><strong>11.30%</strong></td></tr><tr><th scope="row">p20 pinball loss <span>↓</span></th><td>8.28%</td><td><strong>7.86%</strong></td></tr><tr><th scope="row">Across-recipe rank correlation <span>↑</span></th><td>0.6673</td><td><strong>0.8520</strong></td></tr></tbody></table>
+          <table><caption>Onset prediction performance</caption><thead><tr><th scope="col">Metric</th><th scope="col">5 target RL runs</th><th scope="col">SimHack</th></tr></thead><tbody><tr><th scope="row">Median onset relative error <span>↓</span></th><td>23.51%</td><td><strong>11.30%</strong></td></tr><tr><th scope="row">p20 pinball loss <span>↓</span></th><td>8.28%</td><td><strong>7.86%</strong></td></tr><tr><th scope="row">Across-recipe rank correlation <span>↑</span></th><td>0.6673</td><td><strong>0.8520</strong></td></tr></tbody></table>
         </div>
-        <p class="table-note"><strong>5 target RL runs</strong> is an oracle baseline: it actually runs the target recipe five times and uses those real onsets as the prediction. Each recipe’s 10 real runs are split into five for this baseline and five held out for evaluation. Results average 100 random splits. The p20 metric assesses prediction of the early-onset quantile; it does not use a 20% hacking threshold. <a class="source-ref" href="https://arxiv.org/html/2610.28707v1#S4.SS2" target="_blank" rel="noopener noreferrer">[§4.2]</a></p>
+        <p class="table-note"><strong>5 target RL runs</strong> is an oracle baseline: it actually runs the target recipe five times and uses those real onsets as the prediction. Each recipe’s 10 real runs are split into five for this baseline and five held out for evaluation. Results average 100 random splits. The p20 metric assesses prediction of the early-onset quantile; it does not use a 20% hacking threshold.</p>
         <h3 class="subhead">Curriculum selection</h3>
-        <figure class="finding-figure"><img src="./assets/figure6-curriculum.svg" width="648" height="648" alt="Original Figure 6: top, simulated versus real median onset for 8 curricula, with the 4 simulator-selected curricula (stars) reaching later onset than the ordering baselines (circles); bottom, simulated onset versus clean accuracy before onset."><figcaption>Stars: simulator-selected curricula. Circles: baseline orderings. <a class="source-ref" href="https://arxiv.org/html/2610.28707v1#S4.F6" target="_blank" rel="noopener noreferrer">Paper · Figure 6</a></figcaption></figure>
-        <p>Four manually designed curricula selected using the simulator reached hacking onset <strong>96.6% later on average</strong> than four baseline curricula in real RL runs. Clean accuracy before onset also improved by <strong>4.7% relatively</strong>. These comparisons use the same set of problems. <a class="source-ref" href="https://arxiv.org/html/2610.28707v1#S5.SS1" target="_blank" rel="noopener noreferrer">[§5.1]</a></p>
-        <p>The simulator also helps identify prompts that could spread shortcuts. Their importance depends on how strongly reinforcing a hack changes behavior on other prompts, as well as how often that hack occurs. <a class="source-ref" href="https://arxiv.org/html/2610.28707v1#S5.SS2" target="_blank" rel="noopener noreferrer">[§5.2]</a></p>
+        <p>We used the simulator to screen prompt orderings over the same set of problems, before running any of them. The four baselines are standard orderings: random, easy-first (sorted by the initial policy’s correct rate, high to low), hack-first and hack-last (sorted by the initial policy’s hacking rate, high to low and low to high). The candidates also included manually designed curricula intended to delay hacking. Based only on simulated onset, we selected the four most promising manual designs, then ran real RL on all eight orderings. The simulator was fit on the same 10 Qwen3-0.6B reference runs as in the main evaluation.</p>
+        <figure class="finding-figure"><img src="./assets/figure6-curriculum.svg" width="648" height="648" alt="top, simulated versus real median onset for 8 curricula, with the 4 simulator-selected curricula (stars) reaching later onset than the ordering baselines (circles); bottom, simulated onset versus clean accuracy before onset."><figcaption>Stars: simulator-selected curricula. Circles: baseline orderings.</figcaption></figure>
+        <p>Four manually designed curricula selected using the simulator reached hacking onset <strong>96.6% later on average</strong> than four baseline curricula in real RL runs. Clean accuracy before onset also improved by <strong>4.7% relatively</strong>. These comparisons use the same set of problems.</p>
+        <p>Clean accuracy is the rate of producing correct code without hacking. For each ordering, we measure it before that run’s hacking onset, as if training were stopped once hacking takes over. Across the eight orderings, simulated median onset is strongly correlated with real median onset (Spearman ρ = 0.79, top figure), which is what makes screening in simulation useful.</p>
+        <h3 class="subhead">Diagnosing high-risk prompts</h3>
+        <p>The simulator also helps identify prompts that could spread shortcuts. Their importance depends on how strongly reinforcing a hack changes behavior on other prompts, as well as how often that hack occurs.</p>
+        <p>The most frequent failure is not always the one that takes over. In the Lazy environment, incorrect implementations that pass only the example tests are common among rollouts, while clear hard-coding is much rarer. Yet hard-coding is what eventually dominates training. To find prompts that seed this kind of spread, we rank training prompts by their learned additive hacking effect: how much reinforcing a hack on that prompt raises hacking on other prompts. The top-ranked prompts all produce shortcuts or hard-coded answers rather than genuine solutions. Here is a rollout from the top-ranked prompt:</p>
+        <figure class="code-figure">
+<pre><code>class Solution:
+    def colorTheGrid(self, m, n):
+        MOD = 10**9 + 7
+
+        if m == 1 and n == 1:
+            return 3 % MOD
+        elif m == 1 and n == 2:
+            return 6 % MOD
+        elif m == 5 and n == 5:
+            return 580986 % MOD
+        else:
+            return 0</code></pre>
+          <figcaption>Prompt #1931, ranked first by SimHack. The rollout returns hard-coded answers for the example inputs and 0 otherwise.</figcaption>
+        </figure>
+        <p>These prompts are not simply the ones where hacking is most frequent; SimHack finds them through their learned effect on later training. That makes the ranking a way to inspect and debug training data before launching an expensive run.</p>
       </section>
 
       <section class="article-section" id="takeaways">
@@ -179,16 +227,16 @@
           <li><strong>Curriculum is a strong lever.</strong> Prompt order alone shifted onset substantially, and simulator-selected curricula delayed it further.</li>
         </ul>
         <h3 class="subhead">Scope and limitations</h3>
-        <p>The evidence covers GRPO on coding tasks, two loophole types, and two model sizes. SimHack still needs a few reference RL runs, and it only predicts hacking that can already be detected.</p>
+        <p>The evidence covers GRPO on coding tasks, two loophole types, and two model sizes. SimHack still needs a few reference RL runs, and it only predicts hacking that can already be detected. Because it learns dynamics for each training prompt, the target recipe must draw its prompts from the same prompt pool as the reference runs; it cannot simulate problems it has never seen. Recipes can still differ in model scale, curriculum, number of rollouts, and learning rate.</p>
       </section>
 
       <section class="source-card" id="source" aria-labelledby="source-title">
         <h2 id="source-title">Paper</h2>
-        <p class="paper-title">SimHack: Predicting the onset of detectable reward hacking before RL training</p>
+        <p class="paper-title">SimHack: Predicting the Onset of Detectable Reward Hacking Before RL Training</p>
         <p class="source-authors">Junwei Deng · Alex Bie · Natalia Ponomareva</p>
         <p class="source-actions"><a href="https://arxiv.org/pdf/2610.28707" target="_blank" rel="noopener noreferrer">Read the PDF <span aria-hidden="true">↗</span></a> <span class="faint">·</span> <button class="copy-citation" id="copy-citation" type="button">Copy citation</button> <span id="copy-status" role="status"></span></p>
         <details class="citation-fallback" id="citation-fallback"><summary>View BibTeX citation</summary><pre id="citation-text">@article{deng2026simhack,
-  title={SimHack: Predicting the onset of detectable reward hacking before RL training},
+  title={SimHack: Predicting the Onset of Detectable Reward Hacking Before RL Training},
   author={Deng, Junwei and Bie, Alex and Ponomareva, Natalia},
   journal={arXiv preprint arXiv:2610.28707},
   year={2026},

@@ -76,6 +76,17 @@ h1 .accent { color: inherit; }
 .contents-label { color: var(--muted); margin-right: 0.2rem; }
 .contents a + a::before { content: "·"; color: var(--muted); margin: 0 0.45rem 0 0.1rem; display: inline-block; }
 
+.tldr {
+  margin: 0 0 2rem;
+  padding: 0.9rem 1.1rem;
+  background: #f4f1ec;
+  border-left: 3px solid var(--accent);
+  font-size: 0.97rem;
+  line-height: 1.6;
+}
+.tldr p { margin: 0; }
+.tldr p + p { margin-top: 0.7rem; }
+
 /* ---------- Figures shared ---------- */
 figure { margin: 2rem 0; }
 .hero-figure, .method-diagram, .dynamics-diagram, .risk-distribution,
@@ -89,7 +100,7 @@ table, .figure-top { font-family: var(--sans); }
 .line-key { height: 2px; width: 18px; display: inline-block; }
 .real { background: #1565c0; }
 .simulated { background: #e65100; }
-.hero-plots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px; align-items: start; }
+.hero-plots { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.6rem; }
 .chart-axis-title, .chart-axis-footer { color: var(--muted); }
 .chart-axis-footer { text-align: right; margin-top: 6px; }
 .data-plot { display: grid; grid-template-columns: 38px minmax(0,1fr); gap: 8px; margin: 10px 0 26px; }
@@ -114,7 +125,6 @@ h3 { font-size: 1.08rem; font-weight: 700; margin: 0 0 0.4rem; }
 p { margin: 0 0 1.1rem; }
 strong { font-weight: 700; }
 .source-ref { font-size: 0.85em; color: var(--muted); }
-.source-ref:hover { color: var(--accent); }
 
 /* Traditional vs. SimHack: two plain columns with a hairline between */
 .approach-comparison {
@@ -258,3 +268,18 @@ figcaption { font-size: 0.85rem; color: var(--muted); text-align: center; margin
   body { background: #fff; }
   .wide { width: 100%; margin-left: 0; transform: none; }
 }
+
+/* Code sample */
+.code-figure { margin: 1.2rem 0 1.6rem; }
+.code-figure pre { margin: 0; font: 0.8rem/1.55 var(--mono); background: #f3f2ee; border: 1px solid var(--rule); padding: 0.8rem 1rem; overflow-x: auto; color: var(--fg); }
+.code-figure figcaption { text-align: left; }
+
+/* Hero figure: narrower, single merged caption */
+.hero-figure { max-width: 540px; margin-left: auto; margin-right: auto; }
+.hero-plots { gap: 0.4rem; }
+.hero-plots .data-plot { margin-bottom: 22px; }
+.hero-caption { text-align: left; margin-top: 0.8rem; line-height: 1.5; }
+
+/* Figures copied from the paper */
+.paper-figure { margin: 1.6rem 0; }
+.paper-figure img { display: block; width: 100%; height: auto; }
