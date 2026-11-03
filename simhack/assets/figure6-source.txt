@@ -1,0 +1,7 @@
+Source: Deng, Bie, and Ponomareva (2026), SimHack, arXiv:2610.28707v1.
+Figure: Figure 6, "SimHack guides curriculum selection".
+Original SVG: https://arxiv.org/html/2610.28707v1/sim_onset_2d_combined.svg
+Paper: https://arxiv.org/html/2610.28707v1#S4.F6
+License: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+
+figure6-curriculum.svg is the unmodified original.

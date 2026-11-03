@@ -1,0 +1,17 @@
+Source: Deng, Bie, and Ponomareva (2026), SimHack, arXiv:2610.28707v1.
+Figure: Figure 4, left column, "Overwrite Loophole (Random)".
+Original SVG: https://arxiv.org/html/2610.28707v1/result-overview.svg
+Paper: https://arxiv.org/html/2610.28707v1#S4.F4
+License: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+
+figure4-original.svg is the original downloaded figure.
+figure4-trajectories.svg preserves the original plot groups clip_0 through clip_26.
+figure4-onset.svg preserves the original plot groups clip_78 through clip_108,
+including their nested point-marker groups and all referenced clipping paths.
+No curve coordinates, medians, quartiles, or observations were reconstructed.
+Only the plot regions are extracted; labels and legends are typeset in HTML
+for readability. Blue denotes real RL; orange denotes SimHack simulations.
+Upper plot: thick lines are medians, shaded areas are the 25th–75th percentiles,
+and thin blue lines show individual real runs. The horizontal dotted line is 50%.
+Lower plot: original boxplots and individual-run onset points, with separate
+horizontal scaling preserved from the source figure.
