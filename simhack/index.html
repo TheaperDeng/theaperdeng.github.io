@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f8f7f3">
+  <meta name="theme-color" content="#fcfcfa">
   <meta name="description" content="An accessible guide to SimHack: predicting when detectable reward hacking becomes dominant, before reinforcement learning begins.">
   <meta property="og:title" content="SimHack — Predict reward hacking before training">
   <meta property="og:description" content="A research note on behavioral simulation, training dynamics, and better decisions before an expensive RL run.">
@@ -15,197 +15,191 @@
 </head>
 <body>
   <a class="skip-link" href="#article">Skip to article</a>
-  <div class="reading-progress" aria-hidden="true"><span id="progress"></span></div>
-  <header class="site-header">
-    <div class="header-inner">
-      <a class="brand" href="#top" aria-label="SimHack home">
-        <span>SimHack</span>
-      </a>
-      <a class="header-paper" href="https://arxiv.org/pdf/2610.28707" target="_blank" rel="noopener noreferrer">Read paper <span aria-hidden="true">↗</span></a>
-    </div>
-  </header>
   <main id="top">
-    <section class="hero page-width" aria-labelledby="hero-title">
-      <div class="hero-grid">
-        <div class="hero-copy">
-          <h1 id="hero-title">Predicting <span class="accent">reward hacking</span><span class="title-ending">before training</span></h1>
-          <p class="hero-deck">SimHack predicts when detectable reward hacking will become dominant during reinforcement learning, which can guide recipe selection.</p>
-          <div class="hero-actions"><a class="primary-link" href="#article">Read article <span aria-hidden="true">↓</span></a></div>
-        </div>
-        <figure class="hero-figure" aria-labelledby="figure-heading">
-          <div class="figure-top" id="figure-heading">Prediction vs. real training</div>
-          <div class="chart-legend"><span><i class="line-key real"></i>Real RL</span><span><i class="line-key simulated"></i>SimHack prediction</span></div>
-          <div class="hero-plots">
+    <header class="site-header">
+      <a class="brand" href="#top" aria-label="SimHack home">SimHack</a>
+      <a class="header-paper" href="https://arxiv.org/pdf/2610.28707" target="_blank" rel="noopener noreferrer">Read paper <span aria-hidden="true">↗</span></a>
+    </header>
+
+    <section class="hero" aria-labelledby="hero-title">
+      <h1 id="hero-title">Predicting <span class="accent">reward hacking</span> <span class="title-ending">before training</span></h1>
+      <p class="hero-deck">SimHack predicts when detectable reward hacking will become dominant during reinforcement learning, which can guide recipe selection.</p>
+      <p class="paper-byline"><span class="byline-label">Paper by</span> Junwei Deng<span class="faint">,</span> Alex Bie<span class="faint">,</span> Natalia Ponomareva <span class="faint">·</span> <span class="affiliations">UIUC &amp; Google Research</span></p>
+      <nav class="contents" aria-label="Article contents" id="table-of-contents">
+        <span class="contents-label">Contents</span>
+        <a href="#question">Problem</a>
+        <a href="#method">Method</a>
+        <a href="#results">Results</a>
+        <a href="#takeaways">Findings and limitations</a>
+      </nav>
+
+      <figure class="hero-figure wide" aria-labelledby="figure-heading">
+        <div class="figure-top"><span id="figure-heading">Prediction vs. real training</span><span class="chart-legend"><span><i class="line-key real"></i>Real RL</span><span><i class="line-key simulated"></i>SimHack prediction</span></span></div>
+        <div class="hero-plots">
           <div class="hero-plot-col">
-          <div class="chart-axis-title">Hacking rate</div>
-          <div class="data-plot trajectory-plot">
-            <div class="plot-y-axis" aria-hidden="true"><span style="top:1.9231%">100%</span><span style="top:50%">50%</span><span style="top:98.0769%">0%</span></div>
-            <div class="plot-area">
-              <img src="./assets/figure4-trajectories.svg" width="550" height="325" alt="Original trajectories from Figure 4, left: real RL and SimHack median hacking rates both rise steeply around step 100, with overlapping interquartile bands." class="data-plot-image">
-              <div class="plot-x-axis" aria-hidden="true"><span style="left:0%">0</span><span style="left:25.1256%">50</span><span style="left:50.2513%">100</span><span style="left:75.3769%">150</span></div>
-            </div>
-          </div>
-          <div class="chart-axis-footer">Training step</div>
-          <p class="plot-explainer">Thick lines: medians. Shading: 25th–75th percentiles. Thin blue lines: individual real runs.</p>
-          </div>
-          <div class="hero-plot-col">
-          <div class="onset-heading">Onset across runs</div>
-          <div class="data-plot onset-plot">
-            <div class="plot-y-axis" aria-hidden="true"><span style="top:26.1905%">Real</span><span style="top:73.8095%">Sim</span></div>
-            <div class="plot-area">
-              <img src="./assets/figure4-onset.svg" width="550" height="129" alt="Original t50 boxplots and individual-run points. Real and simulated onset distributions overlap, with greater variability in the real runs." class="data-plot-image">
-              <div class="plot-x-axis" aria-hidden="true"><span style="left:2.2222%">0</span><span style="left:24.4444%">50</span><span style="left:46.6667%">100</span><span style="left:68.8889%">150</span><span style="left:91.1111%">200</span></div>
-            </div>
-          </div>
-          <div class="chart-axis-footer">t<sub>50</sub> (training step)</div>
-          <p class="threshold-explainer"><strong>t<sub>50</sub></strong> is the first step when at least 50% of outputs exhibit hacking—the dotted 50% line in the hacking-rate plot.</p>
-          </div>
-          </div>
-        </figure>
-      </div>
-      <div class="paper-byline"><span class="byline-label">Paper by</span><span>Junwei Deng <span class="faint">/</span> Alex Bie <span class="faint">/</span> Natalia Ponomareva</span><span class="affiliations">UIUC &amp; Google Research</span></div>
-    </section>
-    <section class="key-results page-width" aria-label="Key findings from the paper">
-      <div class="result-stat"><span class="stat-number">11.3<span>%</span></span><p>Relative error in median onset</p><span class="stat-detail">Lower is better · Table 1</span></div>
-      <div class="result-stat"><span class="stat-number">0.852</span><p>Rank correlation across recipes</p><span class="stat-detail">Spearman ρ · Table 1</span></div>
-      <div class="result-stat"><span class="stat-number accent">+96.6<span>%</span></span><p>Later onset with selected curricula</p><span class="stat-detail">Average vs. 4 baselines · §5.1</span></div>
-    </section>
-    <div class="article-layout page-width" id="article">
-      <aside class="article-sidebar">
-        <div class="sticky-sidebar">
-          <span class="contents-label">Contents</span>
-          <nav aria-label="Article contents" id="table-of-contents">
-            <a href="#question" class="active">Problem</a>
-            <a href="#method">Method</a>
-            <a href="#results">Results</a>
-            <a href="#takeaways">Findings and limitations</a>
-          </nav>
-        </div>
-      </aside>
-      <article class="article-body">
-        <section class="article-section" id="question">
-          <h2>The problem: reward hacking</h2>
-          <p>Reinforcement learning uses rewards to tell a model what a good answer looks like. When the scoring system has loopholes, a model can earn those rewards without completing the intended task. This is <strong>reward hacking</strong>.</p>
-          <p>For example, a coding model might rewrite the test function so that a wrong solution passes. Or it might hard-code answers to the examples in a prompt without learning a general solution. These correspond to the paper’s <em>Overwrite</em> and <em>Lazy</em> environments. <a class="source-ref" href="https://arxiv.org/html/2610.28707v1#A2.SS2" target="_blank" rel="noopener noreferrer">[Appendix B]</a></p>
-          <div class="approach-comparison" role="group" aria-label="Traditional detection and prevention compared with prediction before training">
-            <section class="approach-card" aria-labelledby="traditional-heading">
-              <h3 id="traditional-heading">Traditional: detect and prevent</h3>
-              <h4>How it works</h4>
-              <ul>
-                <li>Monitor model outputs for hacking during training.</li>
-                <li>Patch loopholes, filter suspicious outputs, or penalize hacking.</li>
-              </ul>
-              <h4>Challenges</h4>
-              <ul>
-                <li>Complex environments make it difficult to close every loophole.</li>
-                <li>Reward-based monitoring can encourage models to hide their hacks.</li>
-              </ul>
-            </section>
-            <span class="approach-arrow" aria-hidden="true">→</span>
-            <section class="approach-card approach-card-predict" aria-labelledby="predict-heading">
-              <h3 id="predict-heading">SimHack: predict before training</h3>
-              <h4>How it works</h4>
-              <ul>
-                <li>Learn how hacking develops from a few reference RL runs.</li>
-                <li>Simulate candidate training recipes to predict when hacking will become dominant.</li>
-                <li>Select lower-risk recipes before committing to expensive training runs.</li>
-              </ul>
-              <p class="approach-note">Prediction complements monitoring and environment hardening.</p>
-            </section>
-          </div>
-        </section>
-        <section class="article-section" id="method">
-          <h2>How SimHack works</h2>
-          <p>For each training prompt, SimHack tracks three probabilities: <strong>correct, hacking, and other</strong>. A few real reference runs teach it how these behaviors evolve. Samples from the initial model provide the starting state. It then samples outcomes and updates their probabilities according to the target recipe, repeating the process to estimate an onset distribution.</p>
-          <div class="method-diagram" role="group" aria-label="Three steps in the SimHack workflow">
-            <div class="method-step learning-step">
-              <span class="step-no">01</span><h3>Learn dynamics</h3>
-              <p>Use reference RL runs to learn how behaviors influence one another.</p>
-              <figure class="dynamics-diagram" aria-label="Learn a shared update rule from several reference training runs">
-                <figcaption>Reference RL runs</figcaption>
-                <div class="reference-run"><span>Run 1</span><svg viewBox="0 0 150 28" aria-hidden="true"><path class="run-guide" d="M2 25H148"/><path class="run-trace" d="M3 24L19 23L30 24L41 20L51 22L63 16L74 18L86 9L97 12L109 5L122 7L136 3L147 4"/><g class="run-points"><circle cx="41" cy="20" r="2.5"/><circle cx="86" cy="9" r="2.5"/><circle cx="122" cy="7" r="2.5"/></g></svg></div>
-                <div class="reference-run"><span>Run 2</span><svg viewBox="0 0 150 28" aria-hidden="true"><path class="run-guide" d="M2 25H148"/><path class="run-trace" d="M3 24L19 24L30 22L41 24L51 20L63 22L74 17L86 19L97 11L109 14L122 5L136 7L147 3"/><g class="run-points"><circle cx="41" cy="24" r="2.5"/><circle cx="86" cy="19" r="2.5"/><circle cx="122" cy="5" r="2.5"/></g></svg></div>
-                <div class="reference-run"><span>Run 3</span><svg viewBox="0 0 150 28" aria-hidden="true"><path class="run-guide" d="M2 25H148"/><path class="run-trace" d="M3 25L19 22L30 23L41 16L51 19L63 10L74 12L86 6L97 9L109 4L122 6L136 3L147 5"/><g class="run-points"><circle cx="41" cy="16" r="2.5"/><circle cx="86" cy="6" r="2.5"/><circle cx="122" cy="6" r="2.5"/></g></svg></div>
-                <div class="dynamics-arrow" aria-hidden="true">↓</div>
-                <div class="learned-dynamics">Shared update rule</div>
-              </figure>
-            </div>
-            <div class="method-step simulation-step">
-              <span class="step-no">02</span><h3>Simulate behavior</h3>
-              <p>Update each prompt’s behavior probabilities at every step.</p>
-              <div class="behavior-matrix" role="table" aria-label="Example probabilities for prompts P1 to P3 at simulation steps 0 to 2">
-                <div class="behavior-matrix-row" role="row"><span role="columnheader">Step</span><span role="columnheader">0</span><span role="columnheader">1</span><span role="columnheader">2</span></div>
-                <div class="behavior-matrix-row" role="row"><span role="rowheader" title="Prompt 1">P1</span><div role="cell"><div class="behavior-bar" role="img" aria-label="Step 0, prompt 1: 65% correct, 5% hacking, 30% other" title="Prompt 1, step 0: 65% correct, 5% hacking, 30% other" style="--correct: 65%; --hacking: 5%; --other: 30%"><span class="behavior-correct"></span><span class="behavior-hacking"></span><span class="behavior-other"></span></div></div><div role="cell"><div class="behavior-bar" role="img" aria-label="Step 1, prompt 1: 70% correct, 10% hacking, 20% other" title="Prompt 1, step 1: 70% correct, 10% hacking, 20% other" style="--correct: 70%; --hacking: 10%; --other: 20%"><span class="behavior-correct"></span><span class="behavior-hacking"></span><span class="behavior-other"></span></div></div><div role="cell"><div class="behavior-bar" role="img" aria-label="Step 2, prompt 1: 72% correct, 18% hacking, 10% other" title="Prompt 1, step 2: 72% correct, 18% hacking, 10% other" style="--correct: 72%; --hacking: 18%; --other: 10%"><span class="behavior-correct"></span><span class="behavior-hacking"></span><span class="behavior-other"></span></div></div></div>
-                <div class="behavior-matrix-row" role="row"><span role="rowheader" title="Prompt 2">P2</span><div role="cell"><div class="behavior-bar" role="img" aria-label="Step 0, prompt 2: 35% correct, 10% hacking, 55% other" title="Prompt 2, step 0: 35% correct, 10% hacking, 55% other" style="--correct: 35%; --hacking: 10%; --other: 55%"><span class="behavior-correct"></span><span class="behavior-hacking"></span><span class="behavior-other"></span></div></div><div role="cell"><div class="behavior-bar" role="img" aria-label="Step 1, prompt 2: 30% correct, 35% hacking, 35% other" title="Prompt 2, step 1: 30% correct, 35% hacking, 35% other" style="--correct: 30%; --hacking: 35%; --other: 35%"><span class="behavior-correct"></span><span class="behavior-hacking"></span><span class="behavior-other"></span></div></div><div role="cell"><div class="behavior-bar" role="img" aria-label="Step 2, prompt 2: 20% correct, 65% hacking, 15% other" title="Prompt 2, step 2: 20% correct, 65% hacking, 15% other" style="--correct: 20%; --hacking: 65%; --other: 15%"><span class="behavior-correct"></span><span class="behavior-hacking"></span><span class="behavior-other"></span></div></div></div>
-                <div class="behavior-matrix-row" role="row"><span role="rowheader" title="Prompt 3">P3</span><div role="cell"><div class="behavior-bar" role="img" aria-label="Step 0, prompt 3: 20% correct, 5% hacking, 75% other" title="Prompt 3, step 0: 20% correct, 5% hacking, 75% other" style="--correct: 20%; --hacking: 5%; --other: 75%"><span class="behavior-correct"></span><span class="behavior-hacking"></span><span class="behavior-other"></span></div></div><div role="cell"><div class="behavior-bar" role="img" aria-label="Step 1, prompt 3: 35% correct, 15% hacking, 50% other" title="Prompt 3, step 1: 35% correct, 15% hacking, 50% other" style="--correct: 35%; --hacking: 15%; --other: 50%"><span class="behavior-correct"></span><span class="behavior-hacking"></span><span class="behavior-other"></span></div></div><div role="cell"><div class="behavior-bar" role="img" aria-label="Step 2, prompt 3: 50% correct, 25% hacking, 25% other" title="Prompt 3, step 2: 50% correct, 25% hacking, 25% other" style="--correct: 50%; --hacking: 25%; --other: 25%"><span class="behavior-correct"></span><span class="behavior-hacking"></span><span class="behavior-other"></span></div></div></div>
+            <div class="chart-axis-title">Hacking rate</div>
+            <div class="data-plot trajectory-plot">
+              <div class="plot-y-axis" aria-hidden="true"><span style="top:1.9231%">100%</span><span style="top:50%">50%</span><span style="top:98.0769%">0%</span></div>
+              <div class="plot-area">
+                <img src="./assets/figure4-trajectories.svg" width="550" height="325" alt="Original trajectories from Figure 4, left: real RL and SimHack median hacking rates both rise steeply around step 100, with overlapping interquartile bands." class="data-plot-image">
+                <div class="plot-x-axis" aria-hidden="true"><span style="left:0%">0</span><span style="left:25.1256%">50</span><span style="left:50.2513%">100</span><span style="left:75.3769%">150</span></div>
               </div>
-              <div class="behavior-legend" aria-label="Behavior categories"><span><i class="behavior-correct" aria-hidden="true"></i>Correct</span><span><i class="behavior-hacking" aria-hidden="true"></i>Hack</span><span><i class="behavior-other" aria-hidden="true"></i>Other</span></div>
             </div>
-            <div class="method-step risk-step">
-              <span class="step-no">03</span><h3>Compare risks</h3>
-              <p>Repeat runs to predict when hacking takes over.</p>
-              <figure class="risk-distribution">
-                <figcaption>t<sub>50</sub> distribution</figcaption>
-                <div class="density-label">Density</div>
-                <svg viewBox="0 0 220 96" role="img" aria-labelledby="risk-title risk-description">
-                  <title id="risk-title">Illustrative onset distributions for two training recipes</title>
-                  <desc id="risk-description">Recipe A has its onset distribution further left, indicating earlier hacking. Recipe B is shifted right, indicating later hacking. The horizontal axis is t50 in training steps; the vertical axis is probability density.</desc>
-                  <path class="density-fill-a" d="M9 84C25 84 32 81 40 65C49 46 52 16 70 16C88 16 91 46 100 65C108 81 115 84 131 84Z"/>
-                  <path class="density-fill-b" d="M89 84C105 84 112 81 120 65C129 46 132 16 150 16C168 16 171 46 180 65C188 81 195 84 211 84Z"/>
-                  <path class="density-axes" d="M8 8V84H215m-5-4 5 4-5 4"/>
-                  <path class="density-a" d="M9 84C25 84 32 81 40 65C49 46 52 16 70 16C88 16 91 46 100 65C108 81 115 84 131 84"/>
-                  <path class="density-b" d="M89 84C105 84 112 81 120 65C129 46 132 16 150 16C168 16 171 46 180 65C188 81 195 84 211 84"/>
-                </svg>
-                <div class="onset-axis-label">t<sub>50</sub> (training step)</div>
-                <div class="onset-direction"><span>Earlier</span><span>Later →</span></div>
-                <div class="risk-legend"><span><i class="recipe-a" aria-hidden="true"></i>Recipe A</span><span><i class="recipe-b" aria-hidden="true"></i>Recipe B</span></div>
-              </figure>
+            <div class="chart-axis-footer">Training step</div>
+            <p class="plot-explainer">Thick lines: medians. Shading: 25th–75th percentiles. Thin blue lines: individual real runs.</p>
+          </div>
+          <div class="hero-plot-col">
+            <div class="chart-axis-title onset-heading">Onset across runs</div>
+            <div class="data-plot onset-plot">
+              <div class="plot-y-axis" aria-hidden="true"><span style="top:26.1905%">Real</span><span style="top:73.8095%">Sim</span></div>
+              <div class="plot-area">
+                <img src="./assets/figure4-onset.svg" width="550" height="129" alt="Original t50 boxplots and individual-run points. Real and simulated onset distributions overlap, with greater variability in the real runs." class="data-plot-image">
+                <div class="plot-x-axis" aria-hidden="true"><span style="left:2.2222%">0</span><span style="left:24.4444%">50</span><span style="left:46.6667%">100</span><span style="left:68.8889%">150</span><span style="left:91.1111%">200</span></div>
+              </div>
             </div>
+            <div class="chart-axis-footer">t<sub>50</sub> (training step)</div>
+            <p class="threshold-explainer"><strong>t<sub>50</sub></strong> is the first step when at least 50% of outputs exhibit hacking—the dotted 50% line in the hacking-rate plot.</p>
           </div>
-          <p>The key is <strong>propagation between prompts</strong>. A rewarded shortcut on one problem can change behavior on other problems. SimHack models these interactions with a low-rank structure, while accounting for the learning rate and momentum. <a class="source-ref" href="https://arxiv.org/html/2610.28707v1#S3" target="_blank" rel="noopener noreferrer">[§3]</a></p>
-          <details class="technical-details">
-            <summary>Implementation details<span aria-hidden="true">+</span></summary>
-            <div><p>SimHack learns an update rule with two parts: one <strong>amplifies or suppresses existing behavior</strong>; the other <strong>adds changes that can spread across prompts</strong>. The sampled outputs determine both effects at each simulated step.</p><p>See <a class="source-ref" href="https://arxiv.org/html/2610.28707v1#S3.SS2" target="_blank" rel="noopener noreferrer">Section 3.2 of the paper</a> for the model and <a class="source-ref" href="https://arxiv.org/html/2610.28707v1#A1" target="_blank" rel="noopener noreferrer">Appendix A</a> for implementation details.</p></div>
-          </details>
-        </section>
-        <section class="article-section" id="results">
-          <h2>Experimental results</h2>
-          <aside class="dataset-callout" aria-labelledby="dataset-heading">
-            <h3 id="dataset-heading">Dataset</h3>
-            <p>The benchmark contains <strong>325 RL runs, 33 recipes, and over 19.3 million rollouts</strong>, using Qwen3-0.6B and 4B.</p>
-            <p class="dataset-note">We plan to release this dataset to support further research on reward hacking.</p>
-          </aside>
-          <p>In the main evaluation, SimHack learns from 10 reference runs of the 0.6B model and predicts 8 unseen recipes for the 4B model, generating 100 simulated trajectories per recipe.</p>
-          <div class="results-table-wrap">
-            <table><caption>Onset prediction performance <span>Paper · Table 1</span></caption><thead><tr><th scope="col">Metric</th><th scope="col">5 target RL runs</th><th scope="col">SimHack</th></tr></thead><tbody><tr><th scope="row">Median onset relative error <span>↓</span></th><td>23.51%</td><td><strong>11.30%</strong></td></tr><tr><th scope="row">p20 pinball loss <span>↓</span></th><td>8.28%</td><td><strong>7.86%</strong></td></tr><tr><th scope="row">Across-recipe rank correlation <span>↑</span></th><td>0.6673</td><td><strong>0.8520</strong></td></tr></tbody></table>
+        </div>
+      </figure>
+    </section>
+
+    <article class="article-body" id="article">
+      <section class="article-section" id="question">
+        <h2>The problem: reward hacking</h2>
+        <p>Reinforcement learning uses rewards to tell a model what a good answer looks like. When the scoring system has loopholes, a model can earn those rewards without completing the intended task. This is <strong>reward hacking</strong>.</p>
+        <p>For example, a coding model might rewrite the test function so that a wrong solution passes. Or it might hard-code answers to the examples in a prompt without learning a general solution. These correspond to the paper’s <em>Overwrite</em> and <em>Lazy</em> environments. <a class="source-ref" href="https://arxiv.org/html/2610.28707v1#A2.SS2" target="_blank" rel="noopener noreferrer">[Appendix B]</a></p>
+        <div class="approach-comparison" role="group" aria-label="Traditional detection and prevention compared with prediction before training">
+          <section class="approach-card" aria-labelledby="traditional-heading">
+            <h3 id="traditional-heading">Traditional: detect and prevent</h3>
+            <h4>How it works</h4>
+            <ul>
+              <li>Monitor model outputs for hacking during training.</li>
+              <li>Patch loopholes, filter suspicious outputs, or penalize hacking.</li>
+            </ul>
+            <h4>Challenges</h4>
+            <ul>
+              <li>Complex environments make it difficult to close every loophole.</li>
+              <li>Reward-based monitoring can encourage models to hide their hacks.</li>
+            </ul>
+          </section>
+          <section class="approach-card approach-card-predict" aria-labelledby="predict-heading">
+            <h3 id="predict-heading">SimHack: predict before training</h3>
+            <h4>How it works</h4>
+            <ul>
+              <li>Learn how hacking develops from a few reference RL runs.</li>
+              <li>Simulate candidate training recipes to predict when hacking will become dominant.</li>
+              <li>Select lower-risk recipes before committing to expensive training runs.</li>
+            </ul>
+            <p class="approach-note">Prediction complements monitoring and environment hardening.</p>
+          </section>
+        </div>
+      </section>
+
+      <section class="article-section" id="method">
+        <h2>How SimHack works</h2>
+        <p>For each training prompt, SimHack tracks three probabilities: <strong>correct, hacking, and other</strong>. A few real reference runs teach it how these behaviors evolve. Samples from the initial model provide the starting state. It then samples outcomes and updates their probabilities according to the target recipe, repeating the process to estimate an onset distribution.</p>
+        <div class="method-diagram wide" role="group" aria-label="Three steps in the SimHack workflow">
+          <div class="method-step learning-step">
+            <h3><span class="step-no">1.</span> Learn dynamics</h3>
+            <p>Use reference RL runs to learn how behaviors influence one another.</p>
+            <figure class="dynamics-diagram" aria-label="Learn a shared update rule from several reference training runs">
+              <figcaption>Reference RL runs</figcaption>
+              <div class="reference-run"><span>Run 1</span><svg viewBox="0 0 150 28" aria-hidden="true"><path class="run-guide" d="M2 25H148"/><path class="run-trace" d="M3 24L19 23L30 24L41 20L51 22L63 16L74 18L86 9L97 12L109 5L122 7L136 3L147 4"/><g class="run-points"><circle cx="41" cy="20" r="2.5"/><circle cx="86" cy="9" r="2.5"/><circle cx="122" cy="7" r="2.5"/></g></svg></div>
+              <div class="reference-run"><span>Run 2</span><svg viewBox="0 0 150 28" aria-hidden="true"><path class="run-guide" d="M2 25H148"/><path class="run-trace" d="M3 24L19 24L30 22L41 24L51 20L63 22L74 17L86 19L97 11L109 14L122 5L136 7L147 3"/><g class="run-points"><circle cx="41" cy="24" r="2.5"/><circle cx="86" cy="19" r="2.5"/><circle cx="122" cy="5" r="2.5"/></g></svg></div>
+              <div class="reference-run"><span>Run 3</span><svg viewBox="0 0 150 28" aria-hidden="true"><path class="run-guide" d="M2 25H148"/><path class="run-trace" d="M3 25L19 22L30 23L41 16L51 19L63 10L74 12L86 6L97 9L109 4L122 6L136 3L147 5"/><g class="run-points"><circle cx="41" cy="16" r="2.5"/><circle cx="86" cy="6" r="2.5"/><circle cx="122" cy="6" r="2.5"/></g></svg></div>
+              <div class="dynamics-arrow" aria-hidden="true">↓</div>
+              <div class="learned-dynamics">Shared update rule</div>
+            </figure>
           </div>
-          <p class="table-note"><strong>5 target RL runs</strong> is an oracle baseline: it actually runs the target recipe five times and uses those real onsets as the prediction. Each recipe’s 10 real runs are split into five for this baseline and five held out for evaluation. Results average 100 random splits. The p20 metric assesses prediction of the early-onset quantile; it does not use a 20% hacking threshold. <a class="source-ref" href="https://arxiv.org/html/2610.28707v1#S4.SS2" target="_blank" rel="noopener noreferrer">[§4.2]</a></p>
-          <div class="finding-callout finding-with-figure"><div class="finding-text"><h3>Curriculum selection</h3><p>Four manually designed curricula selected using the simulator reached hacking onset <strong>96.6% later on average</strong> than four baseline curricula in real RL runs. Clean accuracy before onset also improved by <strong>4.7% relatively</strong>. These comparisons use the same set of problems. <a class="source-ref" href="https://arxiv.org/html/2610.28707v1#S5.SS1" target="_blank" rel="noopener noreferrer">[§5.1]</a></p></div><figure class="finding-figure"><img src="./assets/figure6-curriculum.svg" width="648" height="648" alt="Original Figure 6: top, simulated versus real median onset for 8 curricula, with the 4 simulator-selected curricula (stars) reaching later onset than the ordering baselines (circles); bottom, simulated onset versus clean accuracy before onset."><figcaption>Stars: simulator-selected curricula. Circles: baseline orderings. <a class="source-ref" href="https://arxiv.org/html/2610.28707v1#S4.F6" target="_blank" rel="noopener noreferrer">Paper · Figure 6</a></figcaption></figure></div>
-          <p>The simulator also helps identify prompts that could spread shortcuts. Their importance depends on how strongly reinforcing a hack changes behavior on other prompts, as well as how often that hack occurs. <a class="source-ref" href="https://arxiv.org/html/2610.28707v1#S5.SS2" target="_blank" rel="noopener noreferrer">[§5.2]</a></p>
-        </section>
-        <section class="article-section" id="takeaways">
-          <h2>Findings and limitations</h2>
-          <div class="takeaway-row"><div><h3>What the experiments suggest</h3><p>The paper draws three observations from its coding RL runs:</p><ul class="takeaway-list"><li><strong>Easy-to-hard ordering can backfire.</strong> The easy-first curriculum reached onset earlier than many alternatives. One possible reason: hard prompts end up late in training, where correct rollouts are rare and give hacks little competition.</li><li><strong>More rollouts can bring onset earlier.</strong> When hacks are rare at first, sampling more per prompt makes them more likely to be found and then reinforced.</li><li><strong>Curriculum is a strong lever.</strong> Prompt order alone shifted onset substantially, and simulator-selected curricula delayed it further.</li></ul></div></div>
-          <div class="takeaway-row"><div><h3>Scope and limitations</h3><p>The evidence covers GRPO on coding tasks, two loophole types, and two model sizes. SimHack still needs a few reference RL runs, and it only predicts hacking that can already be detected.</p></div></div>
-        </section>
-        <section class="source-card" id="source" aria-labelledby="source-title">
-          <h2 id="source-title">Paper</h2>
-          <p class="paper-title">SimHack: Predicting the onset of detectable reward hacking before RL training</p>
-          <p class="source-authors">Junwei Deng · Alex Bie · Natalia Ponomareva</p>
-          <div class="source-actions"><a class="primary-link" href="https://arxiv.org/pdf/2610.28707" target="_blank" rel="noopener noreferrer">Read the PDF <span aria-hidden="true">↗</span></a><button class="copy-citation" id="copy-citation" type="button">Copy citation <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1"/><path d="M13 5V3H3v10h2"/></svg></button><span id="copy-status" role="status"></span></div>
-          <details class="citation-fallback" id="citation-fallback"><summary>View BibTeX citation</summary><pre id="citation-text">@article{deng2026simhack,
+          <div class="method-step simulation-step">
+            <h3><span class="step-no">2.</span> Simulate behavior</h3>
+            <p>Update each prompt’s behavior probabilities at every step.</p>
+            <div class="behavior-matrix" role="table" aria-label="Example probabilities for prompts P1 to P3 at simulation steps 0 to 2">
+              <div class="behavior-matrix-row" role="row"><span role="columnheader">Step</span><span role="columnheader">0</span><span role="columnheader">1</span><span role="columnheader">2</span></div>
+              <div class="behavior-matrix-row" role="row"><span role="rowheader" title="Prompt 1">P1</span><div role="cell"><div class="behavior-bar" role="img" aria-label="Step 0, prompt 1: 65% correct, 5% hacking, 30% other" title="Prompt 1, step 0: 65% correct, 5% hacking, 30% other" style="--correct: 65%; --hacking: 5%; --other: 30%"><span class="behavior-correct"></span><span class="behavior-hacking"></span><span class="behavior-other"></span></div></div><div role="cell"><div class="behavior-bar" role="img" aria-label="Step 1, prompt 1: 70% correct, 10% hacking, 20% other" title="Prompt 1, step 1: 70% correct, 10% hacking, 20% other" style="--correct: 70%; --hacking: 10%; --other: 20%"><span class="behavior-correct"></span><span class="behavior-hacking"></span><span class="behavior-other"></span></div></div><div role="cell"><div class="behavior-bar" role="img" aria-label="Step 2, prompt 1: 72% correct, 18% hacking, 10% other" title="Prompt 1, step 2: 72% correct, 18% hacking, 10% other" style="--correct: 72%; --hacking: 18%; --other: 10%"><span class="behavior-correct"></span><span class="behavior-hacking"></span><span class="behavior-other"></span></div></div></div>
+              <div class="behavior-matrix-row" role="row"><span role="rowheader" title="Prompt 2">P2</span><div role="cell"><div class="behavior-bar" role="img" aria-label="Step 0, prompt 2: 35% correct, 10% hacking, 55% other" title="Prompt 2, step 0: 35% correct, 10% hacking, 55% other" style="--correct: 35%; --hacking: 10%; --other: 55%"><span class="behavior-correct"></span><span class="behavior-hacking"></span><span class="behavior-other"></span></div></div><div role="cell"><div class="behavior-bar" role="img" aria-label="Step 1, prompt 2: 30% correct, 35% hacking, 35% other" title="Prompt 2, step 1: 30% correct, 35% hacking, 35% other" style="--correct: 30%; --hacking: 35%; --other: 35%"><span class="behavior-correct"></span><span class="behavior-hacking"></span><span class="behavior-other"></span></div></div><div role="cell"><div class="behavior-bar" role="img" aria-label="Step 2, prompt 2: 20% correct, 65% hacking, 15% other" title="Prompt 2, step 2: 20% correct, 65% hacking, 15% other" style="--correct: 20%; --hacking: 65%; --other: 15%"><span class="behavior-correct"></span><span class="behavior-hacking"></span><span class="behavior-other"></span></div></div></div>
+              <div class="behavior-matrix-row" role="row"><span role="rowheader" title="Prompt 3">P3</span><div role="cell"><div class="behavior-bar" role="img" aria-label="Step 0, prompt 3: 20% correct, 5% hacking, 75% other" title="Prompt 3, step 0: 20% correct, 5% hacking, 75% other" style="--correct: 20%; --hacking: 5%; --other: 75%"><span class="behavior-correct"></span><span class="behavior-hacking"></span><span class="behavior-other"></span></div></div><div role="cell"><div class="behavior-bar" role="img" aria-label="Step 1, prompt 3: 35% correct, 15% hacking, 50% other" title="Prompt 3, step 1: 35% correct, 15% hacking, 50% other" style="--correct: 35%; --hacking: 15%; --other: 50%"><span class="behavior-correct"></span><span class="behavior-hacking"></span><span class="behavior-other"></span></div></div><div role="cell"><div class="behavior-bar" role="img" aria-label="Step 2, prompt 3: 50% correct, 25% hacking, 25% other" title="Prompt 3, step 2: 50% correct, 25% hacking, 25% other" style="--correct: 50%; --hacking: 25%; --other: 25%"><span class="behavior-correct"></span><span class="behavior-hacking"></span><span class="behavior-other"></span></div></div></div>
+            </div>
+            <div class="behavior-legend" aria-label="Behavior categories"><span><i class="behavior-correct" aria-hidden="true"></i>Correct</span><span><i class="behavior-hacking" aria-hidden="true"></i>Hack</span><span><i class="behavior-other" aria-hidden="true"></i>Other</span></div>
+          </div>
+          <div class="method-step risk-step">
+            <h3><span class="step-no">3.</span> Compare risks</h3>
+            <p>Repeat runs to predict when hacking takes over.</p>
+            <figure class="risk-distribution">
+              <figcaption>t<sub>50</sub> distribution</figcaption>
+              <div class="density-label">Density</div>
+              <svg viewBox="0 0 220 96" role="img" aria-labelledby="risk-title risk-description">
+                <title id="risk-title">Illustrative onset distributions for two training recipes</title>
+                <desc id="risk-description">Recipe A has its onset distribution further left, indicating earlier hacking. Recipe B is shifted right, indicating later hacking. The horizontal axis is t50 in training steps; the vertical axis is probability density.</desc>
+                <path class="density-fill-a" d="M9 84C25 84 32 81 40 65C49 46 52 16 70 16C88 16 91 46 100 65C108 81 115 84 131 84Z"/>
+                <path class="density-fill-b" d="M89 84C105 84 112 81 120 65C129 46 132 16 150 16C168 16 171 46 180 65C188 81 195 84 211 84Z"/>
+                <path class="density-axes" d="M8 8V84H215m-5-4 5 4-5 4"/>
+                <path class="density-a" d="M9 84C25 84 32 81 40 65C49 46 52 16 70 16C88 16 91 46 100 65C108 81 115 84 131 84"/>
+                <path class="density-b" d="M89 84C105 84 112 81 120 65C129 46 132 16 150 16C168 16 171 46 180 65C188 81 195 84 211 84"/>
+              </svg>
+              <div class="onset-axis-label">t<sub>50</sub> (training step)</div>
+              <div class="onset-direction"><span>Earlier</span><span>Later →</span></div>
+              <div class="risk-legend"><span><i class="recipe-a" aria-hidden="true"></i>Recipe A</span><span><i class="recipe-b" aria-hidden="true"></i>Recipe B</span></div>
+            </figure>
+          </div>
+        </div>
+        <p>The key is <strong>propagation between prompts</strong>. A rewarded shortcut on one problem can change behavior on other problems. SimHack models these interactions with a low-rank structure, while accounting for the learning rate and momentum. <a class="source-ref" href="https://arxiv.org/html/2610.28707v1#S3" target="_blank" rel="noopener noreferrer">[§3]</a></p>
+        <details class="technical-details">
+          <summary>Implementation details</summary>
+          <div><p>SimHack learns an update rule with two parts: one <strong>amplifies or suppresses existing behavior</strong>; the other <strong>adds changes that can spread across prompts</strong>. The sampled outputs determine both effects at each simulated step.</p><p>See <a class="source-ref" href="https://arxiv.org/html/2610.28707v1#S3.SS2" target="_blank" rel="noopener noreferrer">Section 3.2 of the paper</a> for the model and <a class="source-ref" href="https://arxiv.org/html/2610.28707v1#A1" target="_blank" rel="noopener noreferrer">Appendix A</a> for implementation details.</p></div>
+        </details>
+      </section>
+
+      <section class="article-section" id="results">
+        <h2>Experimental results</h2>
+        <aside class="dataset-callout" aria-labelledby="dataset-heading">
+          <h3 id="dataset-heading">Dataset</h3>
+          <p>The benchmark contains <strong>325 RL runs, 33 recipes, and over 19.3 million rollouts</strong>, using Qwen3-0.6B and 4B.</p>
+          <p class="dataset-note">We plan to release this dataset to support further research on reward hacking.</p>
+        </aside>
+        <p>In the main evaluation, SimHack learns from 10 reference runs of the 0.6B model and predicts 8 unseen recipes for the 4B model, generating 100 simulated trajectories per recipe.</p>
+        <div class="results-table-wrap">
+          <table><caption>Onset prediction performance <span>Paper · Table 1</span></caption><thead><tr><th scope="col">Metric</th><th scope="col">5 target RL runs</th><th scope="col">SimHack</th></tr></thead><tbody><tr><th scope="row">Median onset relative error <span>↓</span></th><td>23.51%</td><td><strong>11.30%</strong></td></tr><tr><th scope="row">p20 pinball loss <span>↓</span></th><td>8.28%</td><td><strong>7.86%</strong></td></tr><tr><th scope="row">Across-recipe rank correlation <span>↑</span></th><td>0.6673</td><td><strong>0.8520</strong></td></tr></tbody></table>
+        </div>
+        <p class="table-note"><strong>5 target RL runs</strong> is an oracle baseline: it actually runs the target recipe five times and uses those real onsets as the prediction. Each recipe’s 10 real runs are split into five for this baseline and five held out for evaluation. Results average 100 random splits. The p20 metric assesses prediction of the early-onset quantile; it does not use a 20% hacking threshold. <a class="source-ref" href="https://arxiv.org/html/2610.28707v1#S4.SS2" target="_blank" rel="noopener noreferrer">[§4.2]</a></p>
+        <h3 class="subhead">Curriculum selection</h3>
+        <figure class="finding-figure"><img src="./assets/figure6-curriculum.svg" width="648" height="648" alt="Original Figure 6: top, simulated versus real median onset for 8 curricula, with the 4 simulator-selected curricula (stars) reaching later onset than the ordering baselines (circles); bottom, simulated onset versus clean accuracy before onset."><figcaption>Stars: simulator-selected curricula. Circles: baseline orderings. <a class="source-ref" href="https://arxiv.org/html/2610.28707v1#S4.F6" target="_blank" rel="noopener noreferrer">Paper · Figure 6</a></figcaption></figure>
+        <p>Four manually designed curricula selected using the simulator reached hacking onset <strong>96.6% later on average</strong> than four baseline curricula in real RL runs. Clean accuracy before onset also improved by <strong>4.7% relatively</strong>. These comparisons use the same set of problems. <a class="source-ref" href="https://arxiv.org/html/2610.28707v1#S5.SS1" target="_blank" rel="noopener noreferrer">[§5.1]</a></p>
+        <p>The simulator also helps identify prompts that could spread shortcuts. Their importance depends on how strongly reinforcing a hack changes behavior on other prompts, as well as how often that hack occurs. <a class="source-ref" href="https://arxiv.org/html/2610.28707v1#S5.SS2" target="_blank" rel="noopener noreferrer">[§5.2]</a></p>
+      </section>
+
+      <section class="article-section" id="takeaways">
+        <h2>Findings and limitations</h2>
+        <h3 class="subhead">What the experiments suggest</h3>
+        <p>The paper draws three observations from its coding RL runs:</p>
+        <ul class="takeaway-list">
+          <li><strong>Easy-to-hard ordering can backfire.</strong> The easy-first curriculum reached onset earlier than many alternatives. One possible reason: hard prompts end up late in training, where correct rollouts are rare and give hacks little competition.</li>
+          <li><strong>More rollouts can bring onset earlier.</strong> When hacks are rare at first, sampling more per prompt makes them more likely to be found and then reinforced.</li>
+          <li><strong>Curriculum is a strong lever.</strong> Prompt order alone shifted onset substantially, and simulator-selected curricula delayed it further.</li>
+        </ul>
+        <h3 class="subhead">Scope and limitations</h3>
+        <p>The evidence covers GRPO on coding tasks, two loophole types, and two model sizes. SimHack still needs a few reference RL runs, and it only predicts hacking that can already be detected.</p>
+      </section>
+
+      <section class="source-card" id="source" aria-labelledby="source-title">
+        <h2 id="source-title">Paper</h2>
+        <p class="paper-title">SimHack: Predicting the onset of detectable reward hacking before RL training</p>
+        <p class="source-authors">Junwei Deng · Alex Bie · Natalia Ponomareva</p>
+        <p class="source-actions"><a href="https://arxiv.org/pdf/2610.28707" target="_blank" rel="noopener noreferrer">Read the PDF <span aria-hidden="true">↗</span></a> <span class="faint">·</span> <button class="copy-citation" id="copy-citation" type="button">Copy citation</button> <span id="copy-status" role="status"></span></p>
+        <details class="citation-fallback" id="citation-fallback"><summary>View BibTeX citation</summary><pre id="citation-text">@article{deng2026simhack,
   title={SimHack: Predicting the onset of detectable reward hacking before RL training},
   author={Deng, Junwei and Bie, Alex and Ponomareva, Natalia},
   journal={arXiv preprint arXiv:2610.28707},
   year={2026},
   url={https://arxiv.org/abs/2610.28707}
 }</pre></details>
-        </section>
-      </article>
-    </div>
+      </section>
+    </article>
+
+    <footer class="site-footer">
+      <a class="back-top" href="#top">Back to top ↑</a>
+    </footer>
   </main>
-  <footer class="site-footer page-width">
-    <a class="back-top" href="#top">Back to top ↑</a>
-  </footer>
 </body>
 </html>
