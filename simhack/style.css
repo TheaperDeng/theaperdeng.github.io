@@ -283,3 +283,39 @@ figcaption { font-size: 0.85rem; color: var(--muted); text-align: center; margin
 /* Figures copied from the paper */
 .paper-figure { margin: 1.6rem 0; }
 .paper-figure img { display: block; width: 100%; height: auto; }
+
+/* ---------- Hero: two-panel results ---------- */
+.hero-results { margin-top: 2rem; margin-bottom: 2.5rem; font-family: var(--sans); font-size: 0.85rem; }
+.result-panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.2rem; }
+.result-panel { min-width: 0; display: flex; flex-direction: column; }
+.result-title { margin: 0 0 0.5rem; font-size: 0.95rem; font-weight: 600; line-height: 1.35; min-height: 2.7em; }
+.result-num { display: inline-block; margin-right: 0.45em; color: var(--accent); font-weight: 700; }
+.result-num::before { content: "["; }
+.result-num::after { content: "]"; }
+.hero-results .chart-legend { gap: 14px; flex-wrap: wrap; margin-bottom: 0.4rem; font-size: 0.8rem; }
+.dot-key { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.marker-key { width: 13px; height: 13px; }
+.result-chart { display: block; width: 100%; height: auto; overflow: visible; }
+.result-chart text { font-family: var(--sans); font-size: 12px; fill: var(--muted); }
+.result-chart .row-labels text { fill: var(--fg); font-size: 12.5px; }
+.result-chart .row-labels .sub, .result-chart .note { fill: var(--muted); font-size: 11px; }
+.result-chart .axis-title { fill: var(--muted); font-size: 12px; }
+.result-chart .grid line { stroke: var(--rule); stroke-width: 1; }
+.result-chart .iqr line { stroke-width: 5; stroke-linecap: round; opacity: 0.35; }
+.result-chart .iqr.real line { stroke: #1565c0; }
+.result-chart .iqr.simulated line { stroke: #e65100; }
+.result-chart .median.real circle { fill: #1565c0; }
+.result-chart .median.simulated circle { fill: #e65100; }
+.result-chart .diagonal { stroke: #9aa3a8; stroke-width: 1.2; stroke-dasharray: 4 4; }
+.result-chart .baseline circle, .marker-key .baseline { fill: #cfd5d8; stroke: #55626a; stroke-width: 1.2; }
+.result-chart .star use, .marker-key .star { fill: var(--green); stroke: #fff; stroke-width: 0.8; }
+.result-chart .star use { transform-box: fill-box; }
+.result-chart .gain line { stroke: var(--green); stroke-width: 1.5; }
+.result-chart .arrowhead { fill: var(--green); }
+.result-chart .gain-label text { fill: var(--green); font-size: 11.5px; }
+.result-chart .gain-label .big { font-size: 15px; font-weight: 700; }
+.hero-results .hero-caption { color: var(--muted); }
+@media (max-width: 760px) {
+  .result-panels { grid-template-columns: 1fr; gap: 1.8rem; }
+  .result-title { min-height: 0; }
+}

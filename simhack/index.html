@@ -38,22 +38,61 @@
         <p>On a coding RL task with an exploitable loophole, SimHack learns from 10 Qwen3-0.6B runs and predicts 8 unseen Qwen3-4B recipes. Its predicted median hack onset steps reach a Spearman's rank correlation of 0.852 with the observed ones. We use the simulator to check how hack-prone a curriculum is before training, and find curricula that delay hack onset by 96.6% on average and improve clean accuracy before onset by 4.7%.</p>
       </div>
 
-      <figure class="hero-figure" aria-labelledby="figure-heading">
-        <div class="figure-top"><span id="figure-heading">Prediction vs. real training</span><span class="chart-legend"><span><i class="line-key real"></i>Real RL</span><span><i class="line-key simulated"></i>SimHack prediction</span></span></div>
-        <div class="hero-plots">
-          <div class="hero-plot-col">
-            <div class="chart-axis-title">Hacking rate</div>
-            <div class="data-plot trajectory-plot">
-              <div class="plot-y-axis" aria-hidden="true"><span style="top:1.9231%">100%</span><span style="top:50%">50%</span><span style="top:98.0769%">0%</span></div>
-              <div class="plot-area">
-                <img src="./assets/figure4-trajectories.svg" width="550" height="325" alt="Original trajectories from Figure 4, left: real RL and SimHack median hacking rates both rise steeply around step 100, with overlapping interquartile bands." class="data-plot-image">
-                <div class="plot-x-axis" aria-hidden="true"><span style="left:0%">0</span><span style="left:25.1256%">50</span><span style="left:50.2513%">100</span><span style="left:75.3769%">150</span></div>
-              </div>
-            </div>
-            <div class="chart-axis-footer">Training step</div>
+      <figure class="hero-results wide" aria-label="Main results">
+        <div class="result-panels">
+          <div class="result-panel">
+            <p class="result-title"><span class="result-num">1</span>SimHack predicts reward hacking without running the recipe</p>
+            <div class="chart-legend"><span><i class="dot-key real"></i>Real RL</span><span><i class="dot-key simulated"></i>SimHack prediction</span></div>
+            <svg class="result-chart" viewBox="0 0 430 296" role="img" aria-labelledby="r1-title r1-desc">
+              <title id="r1-title">Real versus predicted hacking onset when one part of the recipe changes</title>
+              <desc id="r1-desc">Median and interquartile range of the onset step t50. Model size 0.6B to 4B: real median 102, predicted 83. Rollouts 16 to 32: real 66, predicted 65. Learning rate 7e-5 to 3e-5: neither reaches onset within 200 steps. Prompt order random to easy-first: real 56, predicted 62.</desc>
+              <g class="grid">
+                <line x1="170" y1="12" x2="170" y2="250"/><line x1="230" y1="12" x2="230" y2="250"/><line x1="290" y1="12" x2="290" y2="250"/><line x1="350" y1="12" x2="350" y2="250"/><line x1="410" y1="12" x2="410" y2="250"/>
+              </g>
+              <g class="tick-labels" text-anchor="middle">
+                <text x="170" y="268">0</text><text x="230" y="268">50</text><text x="290" y="268">100</text><text x="350" y="268">150</text><text x="410" y="268">200</text>
+              </g>
+              <text class="axis-title" x="290" y="290" text-anchor="middle">Onset step t₅₀</text>
+              <g class="row-labels">
+                <text x="0" y="37">Model size</text><text class="sub" x="0" y="52">0.6B → 4B</text>
+                <text x="0" y="97">Rollouts</text><text class="sub" x="0" y="112">16 → 32</text>
+                <text x="0" y="157">Learning rate</text><text class="sub" x="0" y="172">7e-5 → 3e-5</text>
+                <text x="0" y="217">Prompt order</text><text class="sub" x="0" y="232">random → easy-first</text>
+              </g>
+              <g class="iqr real"><line x1="273.7" y1="32" x2="332.0" y2="32"/><line x1="240.2" y1="92" x2="377.8" y2="92"/><line x1="228.8" y1="212" x2="242.7" y2="212"/></g>
+              <g class="iqr simulated"><line x1="260.7" y1="48" x2="280.0" y2="48"/><line x1="244.2" y1="108" x2="250.4" y2="108"/><line x1="231.8" y1="228" x2="285.9" y2="228"/></g>
+              <g class="median real"><circle cx="291.8" cy="32" r="4.5"/><circle cx="249.7" cy="92" r="4.5"/><circle cx="410" cy="152" r="4.5"/><circle cx="237.6" cy="212" r="4.5"/></g>
+              <g class="median simulated"><circle cx="270.0" cy="48" r="4.5"/><circle cx="247.8" cy="108" r="4.5"/><circle cx="410" cy="168" r="4.5"/><circle cx="244.4" cy="228" r="4.5"/></g>
+              <text class="note" x="398" y="164" text-anchor="end">no onset within 200 steps</text>
+            </svg>
+          </div>
+          <div class="result-panel">
+            <p class="result-title"><span class="result-num">2</span>We use SimHack to select a training curriculum that hacks 96.6% later</p>
+            <div class="chart-legend"><span><svg class="marker-key" viewBox="-8 -8 16 16" aria-hidden="true"><path class="star" d="M0-7.5L1.88-2.59 7.13-2.32 3.04 0.99 4.41 6.07 0 3.2-4.41 6.07-3.04 0.99-7.13-2.32-1.88-2.59Z"/></svg>Simulator-selected</span><span><svg class="marker-key" viewBox="-8 -8 16 16" aria-hidden="true"><circle class="baseline" r="5"/></svg>Baseline ordering</span></div>
+            <svg class="result-chart" viewBox="0 0 430 296" role="img" aria-labelledby="r2-title r2-desc">
+              <title id="r2-title">Simulated versus real median onset for eight curricula</title>
+              <desc id="r2-desc">Four baseline orderings reach real onset around steps 58 to 103. Four curricula selected in simulation reach real onset around steps 134 to 201, 96.6% later on average.</desc>
+              <defs><path id="star-mark" d="M0-7.5L1.88-2.59 7.13-2.32 3.04 0.99 4.41 6.07 0 3.2-4.41 6.07-3.04 0.99-7.13-2.32-1.88-2.59Z"/></defs>
+              <g class="grid">
+                <line x1="60" y1="18" x2="60" y2="250"/><line x1="160" y1="18" x2="160" y2="250"/><line x1="260" y1="18" x2="260" y2="250"/><line x1="360" y1="18" x2="360" y2="250"/>
+                <line x1="60" y1="250" x2="380" y2="250"/><line x1="60" y1="177.5" x2="380" y2="177.5"/><line x1="60" y1="105" x2="380" y2="105"/><line x1="60" y1="32.5" x2="380" y2="32.5"/>
+              </g>
+              <line class="diagonal" x1="60" y1="250" x2="380" y2="18"/>
+              <g class="tick-labels" text-anchor="middle"><text x="60" y="268">50</text><text x="160" y="268">100</text><text x="260" y="268">150</text><text x="360" y="268">200</text></g>
+              <g class="tick-labels" text-anchor="end"><text x="52" y="254">50</text><text x="52" y="181.5">100</text><text x="52" y="109">150</text><text x="52" y="36.5">200</text></g>
+              <text class="axis-title" x="220" y="290" text-anchor="middle">Simulated onset (median)</text>
+              <text class="axis-title" transform="translate(14 134) rotate(-90)" text-anchor="middle">Real onset (median)</text>
+              <g class="baseline"><circle cx="136" cy="181.9" r="5.5"/><circle cx="144" cy="173.9" r="5.5"/><circle cx="138" cy="199.0" r="5.5"/><circle cx="104" cy="238.4" r="5.5"/></g>
+              <g class="star"><use href="#star-mark" x="250" y="31.6"/><use href="#star-mark" x="304" y="70.8"/><use href="#star-mark" x="304" y="128.8"/><use href="#star-mark" x="332" y="80.2"/></g>
+              <g class="gain">
+                <line x1="390" y1="198.5" x2="406" y2="198.5"/><line x1="390" y1="77.9" x2="406" y2="77.9"/>
+                <line x1="398" y1="196" x2="398" y2="84"/><path class="arrowhead" d="M398 79l-4.5 8h9z"/>
+              </g>
+              <g class="gain-label" text-anchor="end"><text class="big" x="390" y="152">+96.6%</text><text x="390" y="168">later onset</text><text x="390" y="182">in real RL</text></g>
+            </svg>
           </div>
         </div>
-        <figcaption class="hero-caption">Thick lines: medians. Shading: 25th–75th percentiles. Thin blue lines: individual real runs. <strong>t<sub>50</sub></strong> is the first step when at least 50% of outputs exhibit hacking—the dotted 50% line in the hacking-rate plot.</figcaption>
+        <figcaption class="hero-caption"><strong>t<sub>50</sub></strong> is the first step when at least 50% of rollouts exhibit hacking. [1] Each row changes one part of the recipe relative to the reference runs; dots are medians and bars span the 25th–75th percentiles. [2] Eight prompt orderings over the same problems, screened in simulation before any real run; the dashed line marks perfect agreement and the arrow joins the two group means.</figcaption>
       </figure>
     </section>
 
